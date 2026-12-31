@@ -43,7 +43,8 @@ header p{margin:6px auto 0;max-width:60ch;font-size:18px;color:var(--muted)}
 .stage{direction:ltr;overflow:auto;height:calc(100vh - 40px);min-height:480px;border-block:1px solid var(--rule);cursor:grab;touch-action:pan-x pan-y;
 background:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.6),transparent 60%)}
 .stage.drag{cursor:grabbing;user-select:none}
-.sizer{position:relative;margin:0 auto}
+.sizer{position:relative;margin:0 auto}.sizer::after{content:"";position:absolute;top:100%;left:0;width:1px;height:76px}
+.help{display:none}
 .canvas{position:absolute;inset:0 auto auto 0;transform-origin:0 0;direction:rtl}
 html[lang=en] .canvas{direction:ltr}
 .canvas svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
@@ -101,16 +102,20 @@ dialog .kids button{min-height:44px;border:1px solid var(--rule);background:#fff
 header{padding:12px 12px 0}h1{font-size:29px}header p{font-size:14.5px;line-height:1.3;margin-top:3px}
 .bar{gap:6px;padding:8px 10px 10px}.srch{flex:1 0 100%}.srch input{width:100%;max-width:none}.res{width:100%;max-width:none;max-height:50vh}
 .bar button{flex:1 1 auto;padding:0 7px;font-size:14px;white-space:nowrap}.res button{white-space:normal;font-size:15px}
-.stage{height:calc(100vh - var(--top,190px));height:calc(100svh - var(--top,190px));min-height:320px}
-.zoom{bottom:12px;left:12px}
+.stage{height:calc(100vh - var(--top,190px) - 54px);height:calc(100svh - var(--top,190px) - 54px);min-height:280px}
+.sizer::after{height:20px}
+.zoom{position:static;height:54px;align-items:center;gap:8px;padding:0 10px;direction:ltr;background:var(--bg2,#efe2c4);border-top:1px solid var(--rule)}
+.zoom button{box-shadow:none}.help{display:block}.zoom .help{width:auto;margin-left:auto;padding:0 14px;font-size:14px}
+#foot{display:none}
+#help2{min-height:44px;margin:0 auto 24px;padding:0 18px;border-radius:22px;border:1px solid var(--rule);background:var(--paper);color:var(--c1);font-size:15px}#help2[hidden]{display:none}
 #list{padding:4px 10px 24px}#list ul{padding-inline-start:8px}#list>ul{padding:0}
 dialog{padding:16px 16px 18px;max-height:calc(100vh - 24px);max-height:calc(100svh - 24px)}dialog h2{font-size:24px}
 dialog .x{top:-8px;margin:-8px -8px -36px}
 }
 @media(max-width:389px){.bar{gap:4px;padding-inline:8px}.bar button{padding:0 4px;font-size:13px}}
 @media(max-height:499px) and (min-width:500px){header{padding-top:6px}h1{font-size:22px}header p{display:none}
-.bar{flex-wrap:nowrap;padding:4px 10px 6px}.srch{flex:1 1 120px;min-width:0}.srch input{min-width:0}.bar button{flex:0 1 auto}.res{min-width:280px}.stage{min-height:180px}}
-@media print{.bar,.zoom{display:none}.stage{height:auto;overflow:visible}}
+.bar{flex-wrap:nowrap;padding:4px 10px 6px}.srch{flex:1 1 120px;min-width:0}.srch input{min-width:0}.bar button{flex:0 1 auto}.res{min-width:280px}.stage{min-height:150px}}
+@media print{.bar,.zoom,.help{display:none!important}.stage{height:auto;overflow:visible}}
 </style>
 </head>
 <body>
@@ -125,9 +130,10 @@ dialog .x{top:-8px;margin:-8px -8px -36px}
 </div>
 <main>
 <section id="tree"><div class="stage" id="stage"><div class="sizer" id="sizer"><div class="canvas" id="canvas"></div></div></div>
-<div class="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zf">⤢</button></div></section>
+<div class="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zf">⤢</button><button id="help1" class="help"></button></div></section>
 <section id="list" hidden></section>
 </main>
+<button id="help2" class="help" hidden></button>
 <footer id="foot"></footer>
 <dialog id="dlg"></dialog>
 <script>
@@ -204,7 +210,7 @@ const PHONE=()=>innerWidth<700||innerHeight<500;
 let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W0){W0=innerWidth;if(PHONE()&&view==='tree')$('stage').style.setProperty('--top',Math.round($('stage').getBoundingClientRect().top+scrollY)+'px')}});
 function home(all){if(!PHONE()){fit(all?.45:.62);return}$('stage').style.setProperty('--top',Math.round($('stage').getBoundingClientRect().top+scrollY)+'px');zoom(all?.6:.8);center(ROOT,96)}
 function draw(){if(view==='tree')pos=layout();else list()}
-function setView(v){view=v;$('tree').hidden=v!=='tree';$('list').hidden=v==='tree';$('vtree').setAttribute('aria-pressed',v==='tree');$('vlist').setAttribute('aria-pressed',v!=='tree');draw();if(v==='tree'){if(PHONE())scrollTo(0,0);home()}}
+function setView(v){view=v;$('tree').hidden=v!=='tree';$('list').hidden=v==='tree';$('help2').hidden=v==='tree';$('vtree').setAttribute('aria-pressed',v==='tree');$('vlist').setAttribute('aria-pressed',v!=='tree');draw();if(v==='tree'){if(PHONE())scrollTo(0,0);home()}}
 
 const facts=p=>{const r=[];const d=(t,h)=>t+(h?` · ${h}`:'');
  if(p.dead){if(p.b||p.bp)r.push([U(p.s==='F'?'bornF':'bornM'),[p.b&&d(p.b,EN?p.be:p.bh),T(p.bp)].filter(Boolean).join(', ')]);if(p.d||p.dp)r.push([/נרצח/.test(p.info)?U(p.s==='F'?'murF':'murM'):U(p.s==='F'?'diedF':'diedM'),[p.d&&d(p.d,EN?p.de:p.dh),T(p.dp)].filter(Boolean).join(', ')])}
@@ -220,7 +226,9 @@ function show(id){const D=$('dlg');let h=`<button class="x" data-x aria-label="$
   if(p.ref)h+=`<p>${esc(p.ref)}</p>`;
   if(p.hid)h+=`<p>${p.hid===1?U('hid1'):p.hid+U('hidN')}</p>`;
   if(p.ch.length)h+=`<h3>${U('kids')}</h3><div class="kids">${p.ch.map(c=>`<button data-id="${c}">${esc(nm(P[c]))}</button>`).join('')}</div>`}
- D.innerHTML=h;if(!D.open){D.showModal();if(!history.state?.card)try{history.pushState({card:1},'')}catch(e){}}D.scrollTop=0}
+ pop(h)}
+function pop(h){const D=$('dlg');D.innerHTML=h;if(!D.open){D.showModal();if(!history.state?.card)try{history.pushState({card:1},'')}catch(e){}}D.scrollTop=0}
+for(const i of ['help1','help2'])$(i).onclick=()=>{$('dlg').style.setProperty('--c','var(--c1)');pop(`<button class="x" data-x aria-label="${U('close')}">×</button>`+U('foot'))};
 addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close()});
 $('dlg').addEventListener('close',()=>{if(history.state?.card)history.back()});
 
@@ -253,7 +261,7 @@ for(const t of ['touchend','touchcancel'])st.addEventListener(t,e=>{if(pz&&e.tou
 st.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoomAt(scale*(e.deltaY<0?1.1:.9))}},{passive:false});
 function setLang(){document.documentElement.lang=EN?'en':'he';document.documentElement.dir=EN?'ltr':'rtl';document.title=U('title');$('t1').textContent=U('title');$('t2').textContent=U('sub');$('q').placeholder=U('q');$('q').setAttribute('aria-label',U('q'));
  for(const [i,k] of [['vtree','tree'],['vlist','list'],['base','base'],['all','all'],['lang','lang']])$(i).textContent=U(k);$('lang').lang=EN?'he':'en';
- for(const [i,k] of [['zi','zi'],['zo','zo'],['zf','zf'],['tree','treeL'],['list','listL']])$(i).setAttribute('aria-label',U(k));$('foot').innerHTML=U('foot');$('res').innerHTML='';$('q').value=''}
+ for(const [i,k] of [['zi','zi'],['zo','zo'],['zf','zf'],['tree','treeL'],['list','listL']])$(i).setAttribute('aria-label',U(k));$('foot').innerHTML=U('foot');$('help1').textContent=$('help2').textContent=EN?'How to read the tree':'איך לקרוא את העץ';$('res').innerHTML='';$('q').value=''}
 $('lang').onclick=()=>{EN=!EN;try{localStorage.setItem('lanzkron-lang',EN?'en':'he')}catch(e){}try{const u=new URL(location);EN?u.searchParams.set('lang','en'):u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}setLang();draw();if(view==='tree')home()};
 setLang();
 const start=()=>setView(innerWidth<700?'list':'tree');start();document.fonts?.ready.then(()=>{if(view==='tree'&&open.size===1){draw();home()}});
