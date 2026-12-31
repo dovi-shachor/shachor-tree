@@ -97,7 +97,7 @@ dialog .kids button{min-height:44px;border:1px solid var(--rule);background:#fff
 .gal a.big img{height:auto}
 .gal figcaption{font-size:14px;color:var(--muted);line-height:1.35;margin-top:3px}
 .ln.hit{outline:4px solid var(--gold);outline-offset:2px;border-radius:9px}
-@media(max-width:699px){
+@media(max-width:699px),(max-height:499px){
 header{padding:12px 12px 0}h1{font-size:29px}header p{font-size:14.5px;line-height:1.3;margin-top:3px}
 .bar{gap:6px;padding:8px 10px 10px}.srch{flex:1 0 100%}.srch input{width:100%;max-width:none}.res{width:100%;max-width:none;max-height:50vh}
 .bar button{flex:1 1 auto;padding:0 7px;font-size:14px;white-space:nowrap}.res button{white-space:normal;font-size:15px}
@@ -107,6 +107,9 @@ header{padding:12px 12px 0}h1{font-size:29px}header p{font-size:14.5px;line-heig
 dialog{padding:16px 16px 18px;max-height:calc(100vh - 24px);max-height:calc(100svh - 24px)}dialog h2{font-size:24px}
 dialog .x{top:-8px;margin:-8px -8px -36px}
 }
+@media(max-width:389px){.bar{gap:4px;padding-inline:8px}.bar button{padding:0 4px;font-size:13px}}
+@media(max-height:499px) and (min-width:500px){header{padding-top:6px}h1{font-size:22px}header p{display:none}
+.bar{flex-wrap:nowrap;padding:4px 10px 6px}.srch{flex:1 1 120px;min-width:0}.srch input{min-width:0}.bar button{flex:0 1 auto}.res{min-width:280px}.stage{min-height:180px}}
 @media print{.bar,.zoom{display:none}.stage{height:auto;overflow:visible}}
 </style>
 </head>
@@ -197,7 +200,8 @@ function reveal(i){line(i).slice(0,-1).forEach(x=>open.add(x))}
 function list(){const rec=(i,d)=>{const p=P[i],o=open.has(i),s=p.sp.map(nm).join(', ');
  return `<li style="--c:${col(i)}"><div class="ln"><button class="p" data-id="${i}"><b>${esc(nm(p))}</b><small>${esc(yrs(p))}${s?` · ⚭ ${esc(s)}`:''}</small></button>${p.ch.length&&d?`<button class="t" data-t="${i}" aria-expanded="${o}" aria-label="${U(o?'closeK':'openK')}${esc(nm(p))}">${o?'−':'\u200e+'+desc(i)}</button>`:''}</div>${o&&p.ch.length?`<ul>${p.ch.map(c=>rec(c,d+1)).join('')}</ul>`:''}</li>`};
  $('list').innerHTML=`<h3 class="lh">${U('anc')}</h3><ul>${DATA.ANC.map((a,k)=>[a,k]).reverse().map(([a,k])=>`<li style="--c:var(--gold)"><div class="ln"><button class="p" data-id="anc${k}"><b>${esc(T(a.n))}</b><small>${esc([a.sp?'⚭ '+T(a.sp):'',T(a.dates)].filter(Boolean).join(' · '))}</small><small>${esc(T(a.info))}</small></button></div></li>`).join('')}</ul><h3 class="lh">${U('des')}</h3><ul>${rec(ROOT,0)}</ul>`}
-const PHONE=()=>innerWidth<700;
+const PHONE=()=>innerWidth<700||innerHeight<500;
+let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W0){W0=innerWidth;if(PHONE()&&view==='tree')$('stage').style.setProperty('--top',Math.round($('stage').getBoundingClientRect().top+scrollY)+'px')}});
 function home(all){if(!PHONE()){fit(all?.45:.62);return}$('stage').style.setProperty('--top',Math.round($('stage').getBoundingClientRect().top+scrollY)+'px');zoom(all?.6:.8);center(ROOT,96)}
 function draw(){if(view==='tree')pos=layout();else list()}
 function setView(v){view=v;$('tree').hidden=v!=='tree';$('list').hidden=v==='tree';$('vtree').setAttribute('aria-pressed',v==='tree');$('vlist').setAttribute('aria-pressed',v!=='tree');draw();if(v==='tree'){if(PHONE())scrollTo(0,0);home()}}
