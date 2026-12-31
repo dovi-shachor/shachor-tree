@@ -40,16 +40,18 @@ header p{margin:6px auto 0;max-width:60ch;font-size:18px;color:var(--muted)}
 .res p{margin:0;padding:10px 14px;color:var(--muted)}
 [hidden]{display:none!important}
 #tree{position:relative}
-.stage{direction:ltr;overflow:auto;height:calc(100vh - 40px);min-height:480px;border-block:1px solid var(--rule);cursor:grab;touch-action:pan-x pan-y;
+.stage{direction:ltr;overflow:auto;height:calc(100vh - var(--top,190px) - 54px);height:calc(100svh - var(--top,190px) - 54px);min-height:280px;border-block:1px solid var(--rule);cursor:grab;touch-action:pan-x pan-y;
 background:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.6),transparent 60%)}
 .stage.drag{cursor:grabbing;user-select:none}
-.sizer{position:relative;margin:0 auto}.sizer::after{content:"";position:absolute;top:100%;left:0;width:1px;height:76px}
-.help{display:none}
+.sizer{position:relative;margin:0 auto}.sizer::after{content:"";position:absolute;top:100%;left:0;width:1px;height:20px}
 .canvas{position:absolute;inset:0 auto auto 0;transform-origin:0 0;direction:rtl}
 html[lang=en] .canvas{direction:ltr}
 .canvas svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
-.zoom{position:absolute;bottom:18px;left:18px;display:flex;gap:6px;z-index:5}
-.zoom button{width:44px;padding:0;font-size:20px;box-shadow:var(--shadow)}
+.zoom{height:54px;display:flex;align-items:center;gap:8px;padding:0 16px;direction:ltr;background:#efe2c4;border-top:1px solid var(--rule)}
+.zoom button{width:44px;padding:0;font-size:20px}.zoom .help{width:auto;margin-left:auto;padding:0 16px;font-size:15px}
+#foot{display:none}
+@media(min-width:1000px){header p{max-width:none!important}}
+#help2{display:block;min-height:44px;margin:0 auto 24px;padding:0 18px;border-radius:22px;border:1px solid var(--rule);background:var(--paper);color:var(--c1);font-size:15px}#help2[hidden]{display:none}
 .card{position:absolute;width:184px;background:var(--paper);border:1px solid #dcc9a1;border-top:5px solid var(--c,#7a2e3a);border-radius:12px;box-shadow:var(--shadow);padding:9px 11px 9px;cursor:pointer;text-align:start}
 .card:hover{box-shadow:0 4px 8px rgba(70,45,15,.16),0 12px 26px rgba(70,45,15,.18)}
 .card.open{padding-bottom:16px}
@@ -102,12 +104,7 @@ dialog .kids button{min-height:44px;border:1px solid var(--rule);background:#fff
 header{padding:12px 12px 0}h1{font-size:29px}header p{font-size:14.5px;line-height:1.3;margin-top:3px}
 .bar{gap:6px;padding:8px 10px 10px}.srch{flex:1 0 100%}.srch input{width:100%;max-width:none}.res{width:100%;max-width:none;max-height:50vh}
 .bar button{flex:1 1 auto;padding:0 7px;font-size:14px;white-space:nowrap}.res button{white-space:normal;font-size:15px}
-.stage{height:calc(100vh - var(--top,190px) - 54px);height:calc(100svh - var(--top,190px) - 54px);min-height:280px}
-.sizer::after{height:20px}
-.zoom{position:static;height:54px;align-items:center;gap:8px;padding:0 10px;direction:ltr;background:var(--bg2,#efe2c4);border-top:1px solid var(--rule)}
-.zoom button{box-shadow:none}.help{display:block}.zoom .help{width:auto;margin-left:auto;padding:0 14px;font-size:14px}
-#foot{display:none}
-#help2{min-height:44px;margin:0 auto 24px;padding:0 18px;border-radius:22px;border:1px solid var(--rule);background:var(--paper);color:var(--c1);font-size:15px}#help2[hidden]{display:none}
+.zoom{padding:0 10px}.zoom .help{padding:0 14px;font-size:14px}
 #list{padding:4px 10px 24px}#list ul{padding-inline-start:8px}#list>ul{padding:0}
 dialog{padding:16px 16px 18px;max-height:calc(100vh - 24px);max-height:calc(100svh - 24px)}dialog h2{font-size:24px}
 dialog .x{top:-8px;margin:-8px -8px -36px}
@@ -115,7 +112,7 @@ dialog .x{top:-8px;margin:-8px -8px -36px}
 @media(max-width:389px){.bar{gap:4px;padding-inline:8px}.bar button{padding:0 4px;font-size:13px}}
 @media(max-height:499px) and (min-width:500px){header{padding-top:6px}h1{font-size:22px}header p{display:none}
 .bar{flex-wrap:nowrap;padding:4px 10px 6px}.srch{flex:1 1 120px;min-width:0}.srch input{min-width:0}.bar button{flex:0 1 auto}.res{min-width:280px}.stage{min-height:150px}}
-@media print{.bar,.zoom,.help{display:none!important}.stage{height:auto;overflow:visible}}
+@media print{.bar,.zoom,.help{display:none!important}#foot{display:block}.stage{height:auto;overflow:visible}}
 </style>
 </head>
 <body>
@@ -207,10 +204,11 @@ function list(){const rec=(i,d)=>{const p=P[i],o=open.has(i),s=p.sp.map(nm).join
  return `<li style="--c:${col(i)}"><div class="ln"><button class="p" data-id="${i}"><b>${esc(nm(p))}</b><small>${esc(yrs(p))}${s?` · ⚭ ${esc(s)}`:''}</small></button>${p.ch.length&&d?`<button class="t" data-t="${i}" aria-expanded="${o}" aria-label="${U(o?'closeK':'openK')}${esc(nm(p))}">${o?'−':'\u200e+'+desc(i)}</button>`:''}</div>${o&&p.ch.length?`<ul>${p.ch.map(c=>rec(c,d+1)).join('')}</ul>`:''}</li>`};
  $('list').innerHTML=`<h3 class="lh">${U('anc')}</h3><ul>${DATA.ANC.map((a,k)=>[a,k]).reverse().map(([a,k])=>`<li style="--c:var(--gold)"><div class="ln"><button class="p" data-id="anc${k}"><b>${esc(T(a.n))}</b><small>${esc([a.sp?'⚭ '+T(a.sp):'',T(a.dates)].filter(Boolean).join(' · '))}</small><small>${esc(T(a.info))}</small></button></div></li>`).join('')}</ul><h3 class="lh">${U('des')}</h3><ul>${rec(ROOT,0)}</ul>`}
 const PHONE=()=>innerWidth<700||innerHeight<500;
-let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W0){W0=innerWidth;if(PHONE()&&view==='tree')$('stage').style.setProperty('--top',Math.round($('stage').getBoundingClientRect().top+scrollY)+'px')}});
-function home(all){if(!PHONE()){fit(all?.45:.62);return}$('stage').style.setProperty('--top',Math.round($('stage').getBoundingClientRect().top+scrollY)+'px');zoom(all?.6:.8);center(ROOT,96)}
+let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W0){W0=innerWidth;if(view==='tree')top_()}});
+function top_(){$('stage').style.setProperty('--top',Math.round($('stage').getBoundingClientRect().top+scrollY)+'px')}
+function home(all){top_();if(!PHONE()){fit(all?.45:.62);if(scale*H>$('stage').clientHeight+30){zoom(Math.min(scale,.85));center(ROOT,44)}return}zoom(all?.6:.8);center(ROOT,96)}
 function draw(){if(view==='tree')pos=layout();else list()}
-function setView(v){view=v;$('tree').hidden=v!=='tree';$('list').hidden=v==='tree';$('help2').hidden=v==='tree';$('vtree').setAttribute('aria-pressed',v==='tree');$('vlist').setAttribute('aria-pressed',v!=='tree');draw();if(v==='tree'){if(PHONE())scrollTo(0,0);home()}}
+function setView(v){view=v;$('tree').hidden=v!=='tree';$('list').hidden=v==='tree';$('help2').hidden=v==='tree';$('vtree').setAttribute('aria-pressed',v==='tree');$('vlist').setAttribute('aria-pressed',v!=='tree');draw();if(v==='tree'){scrollTo(0,0);home()}}
 
 const facts=p=>{const r=[];const d=(t,h)=>t+(h?` · ${h}`:'');
  if(p.dead){if(p.b||p.bp)r.push([U(p.s==='F'?'bornF':'bornM'),[p.b&&d(p.b,EN?p.be:p.bh),T(p.bp)].filter(Boolean).join(', ')]);if(p.d||p.dp)r.push([/נרצח/.test(p.info)?U(p.s==='F'?'murF':'murM'):U(p.s==='F'?'diedF':'diedM'),[p.d&&d(p.d,EN?p.de:p.dh),T(p.dp)].filter(Boolean).join(', ')])}
