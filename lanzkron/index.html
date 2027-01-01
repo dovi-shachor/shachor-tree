@@ -50,9 +50,8 @@ html[lang=en] .canvas{direction:ltr}
 .zoom{height:54px;display:flex;align-items:center;gap:8px;padding:0 16px;direction:ltr;background:#efe2c4;border-top:1px solid var(--rule)}
 .zoom button{width:44px;padding:0;font-size:20px}.zoom .help{width:auto;margin-left:auto;padding:0 16px;font-size:15px}
 #foot{display:none}
-.row{display:flex}.row .stage{flex:1;min-width:0}
-#thx{flex:0 0 190px;padding:22px 18px;border-block:1px solid var(--rule);border-inline-end:1px solid var(--rule);font-size:14.5px;line-height:1.5;color:var(--muted)}
-#thx h3{margin:0 0 6px;font-size:18px;color:var(--c1)}#thx p{margin:0 0 10px}
+#thx{flex:1;min-width:0;padding:0 12px;text-align:center;font-size:14px;line-height:1.35;color:var(--muted);direction:rtl;text-wrap:balance}html[lang=en] #thx{direction:ltr}
+#thx h3,#thx p{display:inline;margin:0;font:inherit}#thx h3{font-weight:700;color:var(--c1)}#thx b{color:var(--ink)}#thx h3::after{content:": "}#thx p+p::before{content:" "}
 .zoom .thx{width:auto;padding:0 16px;font-size:15px;display:none}.ends{display:flex;justify-content:center;gap:8px}.ends[hidden]{display:none}.ends button{margin:0 0 24px!important}
 @media(max-width:1099px),(max-height:499px){#thx{display:none}.zoom .thx{display:block}}
 @media(min-width:1000px){header p{max-width:none!important}}
@@ -130,8 +129,8 @@ dialog .x{top:-8px;margin:-8px -8px -36px}
 <button id="base"></button><button id="all"></button><button id="lang"></button>
 </div>
 <main>
-<section id="tree"><div class="row"><aside id="thx"></aside><div class="stage" id="stage"><div class="sizer" id="sizer"><div class="canvas" id="canvas"></div></div></div></div>
-<div class="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zf">⤢</button><button id="help1" class="help"></button><button id="thx1" class="thx"></button></div></section>
+<section id="tree"><div class="stage" id="stage"><div class="sizer" id="sizer"><div class="canvas" id="canvas"></div></div></div>
+<div class="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zf">⤢</button><div id="thx"></div><button id="help1" class="help"></button><button id="thx1" class="thx"></button></div></section>
 <section id="list" hidden></section>
 </main>
 <div class="ends" id="ends" hidden><button id="help2"></button><button id="thx2"></button></div>
@@ -262,7 +261,7 @@ st.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault()
 st.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();pz.m=two(e.touches);if(!pz.r)pz.r=requestAnimationFrame(()=>{if(!pz)return;pz.r=0;const m=pz.m;zoom(pz.s*m.d/pz.d);const q=$('sizer').getBoundingClientRect();st.scrollLeft+=q.left+pz.fx*scale-m.x;st.scrollTop+=q.top+pz.fy*scale-m.y})},{passive:false});
 for(const t of ['touchend','touchcancel'])st.addEventListener(t,e=>{if(pz&&e.touches.length<2){pz=null;setTimeout(()=>moved=false,50)}});
 st.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoomAt(scale*(e.deltaY<0?1.1:.9))}},{passive:false});
-const THX=()=>EN?'<h3>Acknowledgments</h3><p>Most of the information in this tree comes from the late Romy Lanzkron, who devoted years of research to the family’s history.</p><p>With thanks to Ofer Gur, who is carrying the project forward.</p>':'<h3>תודות</h3><p>רוב הנתונים בעץ הזה הגיעו מרומי לנצקרון ז״ל, שהשקיע שנים של מחקר בתולדות המשפחה.</p><p>תודה לעופר גור שיחי׳, שממשיך בפרויקט.</p>';
+const THX=()=>EN?'<h3>Acknowledgments</h3><p>Most of the information in this tree comes from the late <b>Romy Lanzkron</b>, who devoted years of research to the family’s history.</p><p>With thanks to <b>Ofer Gur</b>, who is carrying the project forward.</p>':'<h3>תודות</h3><p>רוב הנתונים בעץ הזה הגיעו מ<b>רומי לנצקרון ז״ל</b>, שהשקיע שנים של מחקר בתולדות המשפחה.</p><p>תודה ל<b>עופר גור</b> שיחי׳, שממשיך בפרויקט.</p>';
 function setLang(){document.documentElement.lang=EN?'en':'he';document.documentElement.dir=EN?'ltr':'rtl';document.title=U('title');$('t1').textContent=U('title');$('t2').textContent=U('sub');$('q').placeholder=U('q');$('q').setAttribute('aria-label',U('q'));
  for(const [i,k] of [['vtree','tree'],['vlist','list'],['base','base'],['all','all'],['lang','lang']])$(i).textContent=U(k);$('lang').lang=EN?'he':'en';
  for(const [i,k] of [['zi','zi'],['zo','zo'],['zf','zf'],['tree','treeL'],['list','listL']])$(i).setAttribute('aria-label',U(k));$('foot').innerHTML=U('foot');$('thx').innerHTML=THX();$('thx1').textContent=$('thx2').textContent=EN?'Thanks':'תודות';$('help1').textContent=$('help2').textContent=EN?'How to read the tree':'איך לקרוא את העץ';$('res').innerHTML='';$('q').value=''}
