@@ -50,9 +50,13 @@ html[lang=en] .canvas{direction:ltr}
 .zoom{height:54px;display:flex;align-items:center;gap:8px;padding:0 16px;direction:ltr;background:#efe2c4;border-top:1px solid var(--rule)}
 .zoom button{width:44px;padding:0;font-size:20px}.zoom .help{width:auto;margin-left:auto;padding:0 16px;font-size:15px}
 #foot{display:none}
+.row{display:flex}.row .stage{flex:1;min-width:0}
+#thx{flex:0 0 190px;padding:22px 18px;border-block:1px solid var(--rule);border-inline-end:1px solid var(--rule);font-size:14.5px;line-height:1.5;color:var(--muted)}
+#thx h3{margin:0 0 6px;font-size:18px;color:var(--c1)}#thx p{margin:0 0 10px}
+.zoom .thx{width:auto;padding:0 16px;font-size:15px;display:none}.ends{display:flex;justify-content:center;gap:8px}.ends[hidden]{display:none}.ends button{margin:0 0 24px!important}
+@media(max-width:1099px),(max-height:499px){#thx{display:none}.zoom .thx{display:block}}
 @media(min-width:1000px){header p{max-width:none!important}}
-#help2{display:block;min-height:44px;margin:0 auto 24px;padding:0 18px;border-radius:22px;border:1px solid var(--rule);background:var(--paper);color:var(--c1);font-size:15px}#help2[hidden]{display:none}
-.card{position:absolute;width:184px;background:var(--paper);border:1px solid #dcc9a1;border-top:5px solid var(--c,#7a2e3a);border-radius:12px;box-shadow:var(--shadow);padding:9px 11px 9px;cursor:pointer;text-align:start}
+.ends button{display:block;min-height:44px;margin:0 auto 24px;padding:0 18px;border-radius:22px;border:1px solid var(--rule);background:var(--paper);color:var(--c1);font-size:15px}.card{position:absolute;width:184px;background:var(--paper);border:1px solid #dcc9a1;border-top:5px solid var(--c,#7a2e3a);border-radius:12px;box-shadow:var(--shadow);padding:9px 11px 9px;cursor:pointer;text-align:start}
 .card:hover{box-shadow:0 4px 8px rgba(70,45,15,.16),0 12px 26px rgba(70,45,15,.18)}
 .card.open{padding-bottom:16px}
 .card .nm{font-weight:900;font-size:17px;line-height:1.15}
@@ -104,15 +108,15 @@ dialog .kids button{min-height:44px;border:1px solid var(--rule);background:#fff
 header{padding:12px 12px 0}h1{font-size:29px}header p{font-size:14.5px;line-height:1.3;margin-top:3px}
 .bar{gap:6px;padding:8px 10px 10px}.srch{flex:1 0 100%}.srch input{width:100%;max-width:none}.res{width:100%;max-width:none;max-height:50vh}
 .bar button{flex:1 1 auto;padding:0 7px;font-size:14px;white-space:nowrap}.res button{white-space:normal;font-size:15px}
-.zoom{padding:0 10px}.zoom .help{padding:0 14px;font-size:14px}
+.zoom{padding:0 10px}.zoom .help,.zoom .thx{padding:0 11px;font-size:14px}
 #list{padding:4px 10px 24px}#list ul{padding-inline-start:8px}#list>ul{padding:0}
 dialog{padding:16px 16px 18px;max-height:calc(100vh - 24px);max-height:calc(100svh - 24px)}dialog h2{font-size:24px}
 dialog .x{top:-8px;margin:-8px -8px -36px}
 }
-@media(max-width:389px){.bar{gap:4px;padding-inline:8px}.bar button{padding:0 4px;font-size:13px}}
+@media(max-width:389px){.zoom{gap:5px;padding:0 6px}.zoom .help,.zoom .thx{padding:0 8px;font-size:13px}.bar{gap:4px;padding-inline:8px}.bar button{padding:0 4px;font-size:13px}}
 @media(max-height:499px) and (min-width:500px){header{padding-top:6px}h1{font-size:22px}header p{display:none}
 .bar{flex-wrap:nowrap;padding:4px 10px 6px}.srch{flex:1 1 120px;min-width:0}.srch input{min-width:0}.bar button{flex:0 1 auto}.res{min-width:280px}.stage{min-height:150px}}
-@media print{.bar,.zoom,.help{display:none!important}#foot{display:block}.stage{height:auto;overflow:visible}}
+@media print{.bar,.zoom,.ends{display:none!important}#foot{display:block}.stage{height:auto;overflow:visible}}
 </style>
 </head>
 <body>
@@ -126,11 +130,11 @@ dialog .x{top:-8px;margin:-8px -8px -36px}
 <button id="base"></button><button id="all"></button><button id="lang"></button>
 </div>
 <main>
-<section id="tree"><div class="stage" id="stage"><div class="sizer" id="sizer"><div class="canvas" id="canvas"></div></div></div>
-<div class="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zf">⤢</button><button id="help1" class="help"></button></div></section>
+<section id="tree"><div class="row"><aside id="thx"></aside><div class="stage" id="stage"><div class="sizer" id="sizer"><div class="canvas" id="canvas"></div></div></div></div>
+<div class="zoom"><button id="zi">+</button><button id="zo">−</button><button id="zf">⤢</button><button id="help1" class="help"></button><button id="thx1" class="thx"></button></div></section>
 <section id="list" hidden></section>
 </main>
-<button id="help2" class="help" hidden></button>
+<div class="ends" id="ends" hidden><button id="help2"></button><button id="thx2"></button></div>
 <footer id="foot"></footer>
 <dialog id="dlg"></dialog>
 <script>
@@ -208,7 +212,7 @@ let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W0){W0=innerWid
 function top_(){$('stage').style.setProperty('--top',Math.round($('stage').getBoundingClientRect().top+scrollY)+'px')}
 function home(all){top_();if(!PHONE()){fit(all?.45:.62);if(scale*H>$('stage').clientHeight+30){zoom(Math.min(scale,.85));center(ROOT,44)}return}zoom(all?.6:.8);center(ROOT,96)}
 function draw(){if(view==='tree')pos=layout();else list()}
-function setView(v){view=v;$('tree').hidden=v!=='tree';$('list').hidden=v==='tree';$('help2').hidden=v==='tree';$('vtree').setAttribute('aria-pressed',v==='tree');$('vlist').setAttribute('aria-pressed',v!=='tree');draw();if(v==='tree'){scrollTo(0,0);home()}}
+function setView(v){view=v;$('tree').hidden=v!=='tree';$('list').hidden=v==='tree';$('ends').hidden=v==='tree';$('vtree').setAttribute('aria-pressed',v==='tree');$('vlist').setAttribute('aria-pressed',v!=='tree');draw();if(v==='tree'){scrollTo(0,0);home()}}
 
 const facts=p=>{const r=[];const d=(t,h)=>t+(h?` · ${h}`:'');
  if(p.dead){if(p.b||p.bp)r.push([U(p.s==='F'?'bornF':'bornM'),[p.b&&d(p.b,EN?p.be:p.bh),T(p.bp)].filter(Boolean).join(', ')]);if(p.d||p.dp)r.push([/נרצח/.test(p.info)?U(p.s==='F'?'murF':'murM'):U(p.s==='F'?'diedF':'diedM'),[p.d&&d(p.d,EN?p.de:p.dh),T(p.dp)].filter(Boolean).join(', ')])}
@@ -227,6 +231,7 @@ function show(id){const D=$('dlg');let h=`<button class="x" data-x aria-label="$
  pop(h)}
 function pop(h){const D=$('dlg');D.innerHTML=h;if(!D.open){D.showModal();if(!history.state?.card)try{history.pushState({card:1},'')}catch(e){}}D.scrollTop=0}
 for(const i of ['help1','help2'])$(i).onclick=()=>{$('dlg').style.setProperty('--c','var(--c1)');pop(`<button class="x" data-x aria-label="${U('close')}">×</button>`+U('foot'))};
+for(const i of ['thx1','thx2'])$(i).onclick=()=>{$('dlg').style.setProperty('--c','var(--gold)');pop(`<button class="x" data-x aria-label="${U('close')}">×</button>`+THX())};
 addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close()});
 $('dlg').addEventListener('close',()=>{if(history.state?.card)history.back()});
 
@@ -257,9 +262,10 @@ st.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault()
 st.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();pz.m=two(e.touches);if(!pz.r)pz.r=requestAnimationFrame(()=>{if(!pz)return;pz.r=0;const m=pz.m;zoom(pz.s*m.d/pz.d);const q=$('sizer').getBoundingClientRect();st.scrollLeft+=q.left+pz.fx*scale-m.x;st.scrollTop+=q.top+pz.fy*scale-m.y})},{passive:false});
 for(const t of ['touchend','touchcancel'])st.addEventListener(t,e=>{if(pz&&e.touches.length<2){pz=null;setTimeout(()=>moved=false,50)}});
 st.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoomAt(scale*(e.deltaY<0?1.1:.9))}},{passive:false});
+const THX=()=>EN?'<h3>Acknowledgments</h3><p>Most of the information in this tree comes from the late Romy Lanzkron, who devoted years of research to the family’s history.</p><p>With thanks to Ofer Gur, who is carrying the project forward.</p>':'<h3>תודות</h3><p>רוב הנתונים בעץ הזה הגיעו מרומי לנצקרון ז״ל, שהשקיע שנים של מחקר בתולדות המשפחה.</p><p>תודה לעופר גור שיחי׳, שממשיך בפרויקט.</p>';
 function setLang(){document.documentElement.lang=EN?'en':'he';document.documentElement.dir=EN?'ltr':'rtl';document.title=U('title');$('t1').textContent=U('title');$('t2').textContent=U('sub');$('q').placeholder=U('q');$('q').setAttribute('aria-label',U('q'));
  for(const [i,k] of [['vtree','tree'],['vlist','list'],['base','base'],['all','all'],['lang','lang']])$(i).textContent=U(k);$('lang').lang=EN?'he':'en';
- for(const [i,k] of [['zi','zi'],['zo','zo'],['zf','zf'],['tree','treeL'],['list','listL']])$(i).setAttribute('aria-label',U(k));$('foot').innerHTML=U('foot');$('help1').textContent=$('help2').textContent=EN?'How to read the tree':'איך לקרוא את העץ';$('res').innerHTML='';$('q').value=''}
+ for(const [i,k] of [['zi','zi'],['zo','zo'],['zf','zf'],['tree','treeL'],['list','listL']])$(i).setAttribute('aria-label',U(k));$('foot').innerHTML=U('foot');$('thx').innerHTML=THX();$('thx1').textContent=$('thx2').textContent=EN?'Thanks':'תודות';$('help1').textContent=$('help2').textContent=EN?'How to read the tree':'איך לקרוא את העץ';$('res').innerHTML='';$('q').value=''}
 $('lang').onclick=()=>{EN=!EN;try{localStorage.setItem('lanzkron-lang',EN?'en':'he')}catch(e){}try{const u=new URL(location);EN?u.searchParams.set('lang','en'):u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}setLang();draw();if(view==='tree')home()};
 setLang();
 const start=()=>setView(innerWidth<700?'list':'tree');start();document.fonts?.ready.then(()=>{if(view==='tree'&&open.size===1){draw();home()}});
